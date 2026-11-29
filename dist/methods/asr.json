@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "id": "asr",
+  "title": "Automatic Speech Recognition",
+  "english": "Automatic Speech Recognition (Whisper)",
+  "category": "语音识别",
+  "summary": "上传一段语音，自动转写为文本；结果在页面直接显示，也可下载为 .txt 文件。",
+  "description": "该方法由仓库中的 ss.sh --asr --audio <音频文件> 命令驱动：服务端把上传的音频交给 Whisper 转写，只返回本次输入的真实识别结果。默认使用 Whisper-Tiny（whisper_models/tiny.pt，快速、占内存小），也可切换 Whisper-Large-v3（whisper_models/large-v3.pt，更准确但 CPU 推理约需 3 GB 内存且较慢）。运行需要 Python 依赖（whisper / torch）、ffmpeg 以及对应模型；可先执行 ./ss.sh --download-models 准备模型。Long audio or CPU inference can take several minutes; the page shows live progress (checkpoint loading and frame-by-frame transcription), the full ss.sh output, and the text result is shown inline and is downloadable as transcript.txt.",
+  "team": "Whisper ASR",
+  "version": "1.0.0",
+  "runtime": "Python 服务 · ss.sh --asr · CPU / GPU",
+  "inputs": [{ "name": "audio", "label": "待转写语音", "kind": "audio", "accept": ["audio/*"], "required": true, "max_mb": 100 }],
+  "parameters": [
+    { "name": "model", "label": "识别模型", "type": "select", "default": "tiny", "required": true, "options": [{ "value": "tiny", "label": "Whisper-Tiny（默认·快速，whisper_models/tiny.pt）" }, { "value": "large-v3", "label": "Whisper-Large-v3（准确·较慢，约 3 GB 内存，whisper_models/large-v3.pt）" }], "help": "选择 whisper_models 中的 checkpoint：tiny.pt 快且省内存；large-v3.pt 精度更高，但 CPU 上较慢且需要约 3 GB 内存。可用 ./ss.sh --download-models 下载。" }
+  ],
+  "examples": [{ "title": "JFK 演讲语音转写", "description": "输入样例为公开演讲片段；输出样例为 Whisper 转写得到的文本。运行时服务端会重新识别上传的音频，并把本次结果的文本直接展示在工作区，同时提供 transcript.txt 下载。", "input": { "src": "samples/asr/input.flac", "kind": "audio", "label": "原始语音" }, "output": { "src": "samples/asr/transcript.txt", "kind": "text", "label": "转写文本 transcript.txt" }, "parameters": { "model": "tiny" } }],
+  "adapter": { "type": "http", "endpoint": "/asr/process" }
+}

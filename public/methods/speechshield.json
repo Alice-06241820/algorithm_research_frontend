@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "id": "speechshield",
+  "title": "SpeechShield 敏感语音过滤",
+  "english": "SpeechShield Sensitive Speech Filter",
+  "category": "主动防御",
+  "summary": "识别语音中的敏感实体片段，在云端转写前用噪声掩码过滤，并返回恢复后的转写与过滤报告。",
+  "description": "SpeechShield 参考实现基于 Whisper-Tiny 与轻量 BiLSTM NER，对音频中的敏感实体词进行时间戳定位，并用白噪声替换对应片段；掩码后的音频按论文设置交给 Whisper-Large-v3 云侧模型转写。该方法需要独立 Python 服务、Whisper-Tiny/Whisper-Large-v3 模型和 NER checkpoint；前端仅负责上传音频、填写参数并展示服务返回的转写与报告。",
+  "team": "SpeechShield",
+  "version": "1.0.0",
+  "runtime": "Python 算法服务 · CPU / GPU",
+  "inputs": [{ "name": "audio", "label": "待过滤语音", "kind": "audio", "accept": ["audio/*"], "required": true, "max_mb": 100 }],
+  "parameters": [
+    { "name": "edge_threshold", "label": "本地置信度阈值", "type": "number", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "required": true, "help": "平均置信度达到该阈值时，完全使用本地转写，不调用云端模型。论文推荐 0.8–0.9；设为 0.8 可跳过大部分云端解码。" },
+    { "name": "ner_threshold", "label": "敏感词判定阈值", "type": "number", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "required": true, "help": "BiLSTM NER 的 sigmoid 阈值，越高越保守。" },
+    { "name": "mask_buffer_ms", "label": "掩码缓冲 / ms", "type": "integer", "default": 100, "min": 0, "max": 1000, "required": true, "help": "在实体片段前后额外掩码的毫秒数。" },
+    { "name": "noise_rms_factor", "label": "噪声强度倍数", "type": "number", "default": 1, "min": 0.1, "max": 3, "step": 0.1, "required": true, "help": "白噪声 RMS 相对原始语音 RMS 的倍数。" },
+    { "name": "beam_size", "label": "解码束宽", "type": "integer", "default": 1, "min": 1, "max": 5, "required": true, "help": "Whisper 解码束宽。1 为贪心搜索，速度最快；5 为论文设置，CPU 上约慢 4 倍。" }
+  ],
+  "examples": [{ "title": "敏感语音过滤流程示例", "description": "上传音频后，算法服务返回恢复后的转写文本与 JSON 过滤报告。样例音频为平台合成音，仅用于演示接入流程。", "input": { "src": "samples/audio_original.wav", "kind": "audio", "label": "原始语音" }, "output": { "src": "samples/audio_marked.wav", "kind": "audio", "label": "过滤后音频示意" }, "parameters": { "edge_threshold": 0.8, "ner_threshold": 0.5, "mask_buffer_ms": 100, "noise_rms_factor": 1, "beam_size": 1 } }],
+  "adapter": { "type": "http", "endpoint": "/speechshield/process" }
+}
