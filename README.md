@@ -1,4 +1,16 @@
-# SpeechShield 语音隐私保护
+# SpeechShield：基于端云协同的语音隐私保护
+
+| 成员 | 学号 | 班级 | GitHub |
+| --- | --- | --- | --- |
+| 吴洵 | 1120241149 | 睿信 2424 班 | [Alice（@Alice-06241820）](https://github.com/Alice-06241820) |
+
+组号：A125
+
+吴洵独立完成华为云服务器租用与部署、论文复现实验、算法接口与前端接入、结果分析和项目展示。
+
+本项目在[课程平台](https://github.com/lym-lab/algorithm_research_frontend)上复现 Benazir 和 Lin 的 [SpeechShield（SEC 2025）](https://doi.org/10.1145/3769102.3770609)。Whisper-Tiny 转写英文语音，BiLSTM 定位敏感实体，系统用白噪声遮盖对应片段，再将 Whisper-Large-v3 的转写与端侧保留的实体合并。
+
+[算法源码](speechshield/speechshield.py) · [服务接口](speechshield/server.py) · [方法配置](public/methods/speechshield.json) · [算法说明](speechshield/README.md) · [复现实验](repro/README.md)
 
 ## 1. 安装环境
 
