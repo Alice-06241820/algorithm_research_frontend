@@ -18,6 +18,7 @@ SpeechShield 在本地定位语音中的敏感实体，用白噪声掩码对应�
 - 方法配置：[`public/methods/speechshield.json`](public/methods/speechshield.json)，并已登记到 `public/methods/index.json`
 - 算法实现：[SpeechShield 核心代码](speechshield/speechshield.py)、[HTTP 服务](speechshield/server.py)、[训练与评估代码](speechshield/train.py)
 - 实验流程：[SLURP 复现说明](repro/README.md)
+- 附加文档：[平台使用说明](docs/使用说明.md)、[算法接入规范](docs/算法接入规范.md)、[提交指南](docs/算法提交指南.md)、[小组 README 模板](docs/小组README模板.md)、[接入自查清单](docs/接入自查清单.md)、[SpeechShield 说明](speechshield/README.md)
 - 样例音频：[输入原音](public/samples/speechshield_date_original.wav)、[掩码试听](public/samples/speechshield_date_masked.wav)
 
 ## 本组完成了什么
@@ -95,7 +96,7 @@ python repro/spacy/summarize.py
 - [ ] 标题包含实际组号与明确选题，每组复用同一个成果 PR。
 - [x] 已重写本组提交分支根目录的 `README.md`，不是平台模板或 baseline README 的原样副本。
 - [x] README 写明本组实现内容、输入输出、参数、环境与可操作的运行步骤。
-- [ ] 所有附加文档都在根目录 README 中有可点击入口。
+- [x] 所有附加文档都在根目录 README 中有可点击入口。
 - [x] 方法 JSON、索引新增项、样例和代码/版本入口完整。
 - [x] 已说明真实完成情况、接口可用性、测试结果和已知限制。
 - [x] 未提交模型权重、环境压缩包、用户任务文件或服务凭据。
