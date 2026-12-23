@@ -1,55 +1,51 @@
 # 第A125组-SpeechShield：基于端云协同的语音隐私保护
 
-SpeechShield 在本地识别并定位语音中的敏感实体，以白噪声遮盖相应音频片段，再调用云端语音识别模型处理掩码音频，最后恢复转写文本。
+SpeechShield 在本地定位语音中的敏感实体，用白噪声掩码对应片段，再借助云端语音识别恢复完整转写。
 
-## 1. 小组与项目
+## 小组与选题
 
-| 项目 | 内容 |
-| --- | --- |
-| 组号 | A125 |
-| 选题 | SpeechShield：基于端云协同的语音隐私保护 |
-| 成员 | 吴洵（GitHub：[@Alice-06241820](https://github.com/Alice-06241820)） |
-| 班级 | 睿信 2424 班 |
-| 分工 | 独立完成服务器租用与部署、论文复现、算法服务和前端接入、实验分析及项目展示 |
-| 方法 ID | `speechshield` |
-| 当前分支 | `speechshield-submission-draft` |
+- 组号：A125
+- 选题名称：SpeechShield：基于端云协同的语音隐私保护
+- 成员与 GitHub 用户名：吴洵（学号 1120241149，睿信 2424 班，[@Alice-06241820](https://github.com/Alice-06241820)）
+- 分工：独立完成华为云服务器租用与部署、论文复现、算法服务与前端接入、实验分析和项目展示
+- 方法 ID：`speechshield`
 
-## 2. 论文与实现来源
+## 成果入口
 
-- 论文：Afsara Benazir、Felix Xiaozhu Lin，*Safeguarding Privacy in Edge Speech Understanding with Tiny Foundation Models*，SEC 2025，[DOI](https://doi.org/10.1145/3769102.3770609)。
-- 数据集：[SLURP](https://github.com/pswietojanski/slurp)，真人录音来自 [Zenodo 记录 4274930](https://zenodo.org/records/4274930)。使用前请遵守数据集原有许可。
-- 实现代码：[`speechshield/`](speechshield/)，服务入口为 [`speechshield/server.py`](speechshield/server.py)，前端配置为 [`public/methods/speechshield.json`](public/methods/speechshield.json)。
+- 成果仓库：<https://github.com/Alice-06241820/algorithm_research_frontend>
+- 当前提交分支：[`speechshield-submission-draft`](https://github.com/Alice-06241820/algorithm_research_frontend/tree/speechshield-submission-draft)
+- 根目录运行说明：[`README.md`](https://github.com/Alice-06241820/algorithm_research_frontend/blob/speechshield-submission-draft/README.md)
+- 方法配置：[`public/methods/speechshield.json`](public/methods/speechshield.json)，并已登记到 `public/methods/index.json`
+- 算法实现：[SpeechShield 核心代码](speechshield/speechshield.py)、[HTTP 服务](speechshield/server.py)、[训练与评估代码](speechshield/train.py)
+- 实验流程：[SLURP 复现说明](repro/README.md)
+- 样例音频：[输入原音](public/samples/speechshield_date_original.wav)、[掩码试听](public/samples/speechshield_date_masked.wav)
 
-## 3. 本组实现
+## 本组完成了什么
 
-| 功能 | 状态 | 位置与验证 |
+| 功能 | 完成状态 | 实现位置与验证方式 |
 | --- | --- | --- |
-| Whisper-Tiny 词级转写与时间定位 | 已实现 | `speechshield/speechshield.py`，服务真实音频验证 |
-| BiLSTM NER 实体预测 | 已实现 | `speechshield/speechshield.py`、`speechshield/train.py` |
-| 实体音频白噪声掩码 | 已实现 | `speechshield/speechshield.py`，掩码缓冲默认前后各 100 ms |
-| Whisper-Large-v3 云侧转写与恢复 | 已实现 | `speechshield/speechshield.py`、`speechshield/server.py` |
-| 前端上传、参数输入、结果预览与下载 | 已接入 | `public/methods/speechshield.json`、`src/` |
-| SLURP 子集对照实验 | 已运行 | `repro/`、`Exp_results/spacy/Table5.md` |
+| Whisper-Tiny 本地转写、词级时间戳 | 已完成 | `speechshield/speechshield.py`，真实音频处理验证 |
+| BiLSTM NER 实体分类 | 已完成 | `speechshield/train.py`、`speechshield/speechshield.py` |
+| 实体音频白噪声掩码 | 已完成 | 按时间戳掩码，默认前后各 100 ms |
+| Whisper-Large-v3 云端识别及文本恢复 | 已完成 | `speechshield/speechshield.py`、`speechshield/server.py` |
+| 前端上传、配置、结果预览和下载 | 已接入 | `public/methods/speechshield.json`、`src/` |
+| SLURP 子集实验 | 已运行 | 1,000 条 NER 训练池、1,000 条独立端到端测试，见 `repro/README.md` |
 
-当前样例使用 SLURP 真人短句 “During the timeframe of February 1 and March 16, what meetings occurred?”。页面展示原音与按一次运行区间重建的掩码试听。在线处理会重新生成白噪声，随机噪声细节与试听文件不同。
+## 输入、输出和参数
 
-## 4. 输入、参数与输出
+输入为单个英文音频文件，配置接受 `audio/*`，单文件上限 100 MB。处理结果包含最终恢复文本、过滤报告 JSON、本地 Tiny 转写、原音 Large-v3 对照转写及运行日志。
 
-输入为单个英文音频文件，前端配置允许 `audio/*`，单文件上限 100 MB。方法参数如下。
-
-| 参数 | 默认值 | 说明 |
+| 参数 | 默认值 | 作用 |
 | --- | ---: | --- |
-| 本地置信度阈值 `edge_threshold` | 0.8 | 平均置信度达到阈值时采用本地转写；否则进入掩码云端流程 |
-| 敏感词阈值 `ner_threshold` | 0.5 | BiLSTM 实体概率判定阈值 |
-| 掩码缓冲 `mask_buffer_ms` | 100 | 在实体时间边界前后各扩展的毫秒数 |
-| 噪声强度 `noise_rms_factor` | 1.0 | 白噪声 RMS 相对原始语音 RMS 的倍数 |
-| 解码束宽 `beam_size` | 1 | Whisper 解码束宽，1 为贪心搜索 |
+| `edge_threshold` | 0.8 | 本地平均置信度达到阈值时采用本地转写；否则进入掩码后的云端流程 |
+| `ner_threshold` | 0.5 | BiLSTM 实体概率判定阈值 |
+| `mask_buffer_ms` | 100 | 在实体时间边界前后额外掩码的毫秒数 |
+| `noise_rms_factor` | 1.0 | 白噪声 RMS 相对原语音 RMS 的倍数 |
+| `beam_size` | 1 | Whisper 解码束宽，1 为贪心搜索 |
 
-服务返回恢复后的转写、过滤报告 JSON、本地 Tiny 转写、原音 Large-v3 对照转写及运行日志，页面支持预览与下载。
+## 环境与安装
 
-## 5. 环境与运行
-
-已验证环境为 Ubuntu 24.04、4 vCPU、8 GiB 内存、40 GiB 系统盘，无 GPU。Large-v3 在 CPU 上使用动态 INT8 量化。Windows、macOS 和 GPU 环境尚未单独验证。
+已验证环境为 Ubuntu 24.04、4 vCPU、8 GiB 内存、40 GiB 系统盘，无 GPU。Large-v3 使用 CPU 动态 INT8 量化。Windows、macOS 和 GPU 环境未单独验证。
 
 需要 Python 3.12、Node.js 22、npm 和 FFmpeg。在仓库根目录执行：
 
@@ -63,19 +59,23 @@ python -m pip install -r speechshield/requirements.txt
 bash ss.sh --download-models --model-dir whisper_models
 ```
 
-NER 权重默认应位于 `ckpt/ner.pt`。使用本组 spaCy 版训练权重时，将其准备为 `repro/spacy/ner_large_spacy.pt`，再启动：
+NER 检查点需放在 `repro/spacy/ner_large_spacy.pt`。模型权重和 SLURP 数据集不包含在 Git 仓库中。
+
+## 启动与运行
 
 ```bash
 bash launch.sh --checkpoint repro/spacy/ner_large_spacy.pt --model-dir whisper_models
 ```
 
-打开 `http://127.0.0.1:5173/#/methods/speechshield`，点击“用样例试一试”或上传英文音频，再点击“开始处理”。查看“处理结果”，可下载转写和过滤报告。前端运行时调用 `/speechshield/process` 接口。
+打开 <http://127.0.0.1:5173/#/methods/speechshield>，点击“用样例试一试”或上传英文音频，再点击“开始处理”。处理完成后可预览并下载转写文本和过滤报告。按 `Ctrl+C` 关闭前后端服务。
 
-## 6. 实验复现
+样例来自 SLURP 真人录音，语句为 “During the timeframe of February 1 and March 16, what meetings occurred?”。掩码试听按一次运行报告的区间重建，白噪声随机细节与在线运行不同。
 
-NER 标签由 Large-v3 转写后使用 spaCy `en_core_web_lg` 自动生成。NER 训练池为 1,000 条，按 800 条训练、200 条验证划分。端到端测试使用独立的 1,000 条音频。Whisper-Tiny LoRA 使用 SLURP 参考文本训练。
+## 实验复现
 
-在已准备好 SLURP 数据和模型的环境中，按顺序运行：
+NER 训练标签由 Large-v3 转写后使用 spaCy `en_core_web_lg` 生成。1,000 条训练池按 800 条训练、200 条验证划分，端到端测试另用 1,000 条音频。Whisper-Tiny LoRA 使用 SLURP 参考文本训练。数据集按其[官方仓库](https://github.com/pswietojanski/slurp)和[Zenodo 记录](https://zenodo.org/records/4274930)准备，并遵守原数据集许可。
+
+准备好 SLURP 标注和录音后，在已激活的 Python 环境中运行：
 
 ```bash
 python repro/prepare_slurp.py
@@ -88,15 +88,14 @@ python repro/spacy/run_eval.py --variant finetuned --adapter repro/checkpoints/l
 python repro/spacy/summarize.py
 ```
 
-实验结果保存在 `repro/spacy/Table5.md` 和 `repro/spacy/summary.json`。端到端结果是 1,000 条子集实验，不等同于论文全量 SLURP-clean 评估。
+Table 5 结果写入 `repro/spacy/Table5.md` 和 `repro/spacy/summary.json`。
 
-## 7. 验证与已知限制
+## 验证与已知限制
 
-- `npm test`：9 项测试通过。
-- `npm run build`：构建通过。
-- 服务健康检查与真实音频处理已验证。
-- 当前服务器使用 CPU，Large-v3 推理和批量标注耗时较长。
-- NER 使用 1,000 条伪标注样本训练，验证集最佳 F1 为 0.7352；实体可能漏检或误检。
-- 历史 Table 5 结果产生于词元对齐修复之前。之后修复了时间戳词与 Whisper 词元的映射，但尚未据此重跑完整 Table 5。
-- 网页处理会上传原音至本机算法服务，并额外运行原音 Large-v3 对照识别；不要上传不适合传输的私人录音。
-- 接口当前生成的运行结果文件保存在服务器结果目录，清理由服务端运行配置管理。
+- `npm test`：9 项测试通过。`npm run build`：构建通过。
+- SpeechShield 服务健康检查及真实音频处理已验证。
+- NER 仅使用 1,000 条自动伪标注样本训练，验证集最佳 F1 为 0.7352，可能出现实体漏检或误检。
+- 历史 Table 5 结果产生于词元对齐修复之前；修复后尚未据此重跑完整 Table 5。
+- 当前服务器没有 GPU，Large-v3 推理和批量标注耗时较长。
+- 前端处理会把原音发送到配置的算法服务；该服务还会生成原音 Large-v3 对照转写。请勿上传不适合传输的私人录音。
+- 接口生成的结果文件保存在服务端结果目录，清理由服务端运行配置管理。
