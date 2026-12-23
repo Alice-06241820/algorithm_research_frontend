@@ -390,22 +390,18 @@ def transcribe_words(model, audio, language: str = "en", beam_size: int = 1,
     groups: List[List[int]] = []
     tokenizer = model_tokenizer(model, language)
     for seg in result["segments"]:
-        seg_words = seg.get("words", [])
-        seg_groups = _group_tokens_into_words(seg["tokens"], tokenizer)
-        # align (whisper-timestamped may merge/split slightly differently)
-        n = min(len(seg_words), len(seg_groups))
-        for i in range(n):
-            w = seg_words[i]
-            words.append(Word(text=w["text"], start=float(w["start"]),
+        # whisper-timestamped word boundaries are produced by forced alignment.
+        # They do not reliably correspond one-to-one with BPE groups recovered
+        # from seg["tokens"] (which may contain timestamp/special tokens or use
+        # different boundary merges). Encode each aligned word itself so the NER
+        # token IDs and timestamped word label refer to the same text span.
+        for w in seg.get("words", []):
+            text = w["text"]
+            token_ids = tokenizer.encode(text)
+            words.append(Word(text=text, start=float(w["start"]),
                               end=float(w["end"]),
                               prob=_word_confidence(w)))
-            groups.append(seg_groups[i])
-        # any unmatched predicted words still carry timing info -> keep, label 0
-        for w in seg_words[n:]:
-            words.append(Word(text=w["text"], start=float(w["start"]),
-                              end=float(w["end"]),
-                              prob=_word_confidence(w)))
-            groups.append([])
+            groups.append(token_ids)
     return words, groups
 
 

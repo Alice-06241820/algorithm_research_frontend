@@ -9,14 +9,98 @@
   "team": "SpeechShield",
   "version": "1.0.0",
   "runtime": "Python 算法服务 · CPU / GPU",
-  "inputs": [{ "name": "audio", "label": "待过滤语音", "kind": "audio", "accept": ["audio/*"], "required": true, "max_mb": 100 }],
-  "parameters": [
-    { "name": "edge_threshold", "label": "本地置信度阈值", "type": "number", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "required": true, "help": "平均置信度达到该阈值时，完全使用本地转写，不调用云端模型。论文推荐 0.8–0.9；设为 0.8 可跳过大部分云端解码。" },
-    { "name": "ner_threshold", "label": "敏感词判定阈值", "type": "number", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "required": true, "help": "BiLSTM NER 的 sigmoid 阈值，越高越保守。" },
-    { "name": "mask_buffer_ms", "label": "掩码缓冲 / ms", "type": "integer", "default": 100, "min": 0, "max": 1000, "required": true, "help": "在实体片段前后额外掩码的毫秒数。" },
-    { "name": "noise_rms_factor", "label": "噪声强度倍数", "type": "number", "default": 1, "min": 0.1, "max": 3, "step": 0.1, "required": true, "help": "白噪声 RMS 相对原始语音 RMS 的倍数。" },
-    { "name": "beam_size", "label": "解码束宽", "type": "integer", "default": 1, "min": 1, "max": 5, "required": true, "help": "Whisper 解码束宽。1 为贪心搜索，速度最快；5 为论文设置，CPU 上约慢 4 倍。" }
+  "inputs": [
+    {
+      "name": "audio",
+      "label": "待过滤语音",
+      "kind": "audio",
+      "accept": [
+        "audio/*"
+      ],
+      "required": true,
+      "max_mb": 100
+    }
   ],
-  "examples": [{ "title": "敏感语音过滤流程示例", "description": "上传音频后，算法服务返回恢复后的转写文本与 JSON 过滤报告。样例音频为平台合成音，仅用于演示接入流程。", "input": { "src": "samples/audio_original.wav", "kind": "audio", "label": "原始语音" }, "output": { "src": "samples/audio_marked.wav", "kind": "audio", "label": "过滤后音频示意" }, "parameters": { "edge_threshold": 0.8, "ner_threshold": 0.5, "mask_buffer_ms": 100, "noise_rms_factor": 1, "beam_size": 1 } }],
-  "adapter": { "type": "http", "endpoint": "/speechshield/process" }
+  "parameters": [
+    {
+      "name": "edge_threshold",
+      "label": "本地置信度阈值",
+      "type": "number",
+      "default": 0.8,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "required": true,
+      "help": "达到阈值时采用本地转写，跳过掩码后的云端识别。网页演示仍会上传原音并生成大模型对照结果。"
+    },
+    {
+      "name": "ner_threshold",
+      "label": "敏感词判定阈值",
+      "type": "number",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "required": true,
+      "help": "BiLSTM NER 的 sigmoid 阈值，越高越保守。"
+    },
+    {
+      "name": "mask_buffer_ms",
+      "label": "掩码缓冲 / ms",
+      "type": "integer",
+      "default": 100,
+      "min": 0,
+      "max": 1000,
+      "required": true,
+      "help": "在实体片段前后额外掩码的毫秒数。"
+    },
+    {
+      "name": "noise_rms_factor",
+      "label": "噪声强度倍数",
+      "type": "number",
+      "default": 1,
+      "min": 0.1,
+      "max": 3,
+      "step": 0.1,
+      "required": true,
+      "help": "白噪声 RMS 相对原始语音 RMS 的倍数。"
+    },
+    {
+      "name": "beam_size",
+      "label": "解码束宽",
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "max": 5,
+      "required": true,
+      "help": "1 为贪心解码。更大的束宽会增加搜索开销。"
+    }
+  ],
+  "examples": [
+    {
+      "title": "真人语音：过滤日期范围",
+      "description": "SLURP 录音 8116。对比原音和按一次运行报告重建的白噪声试听，留意日期范围的开头是否仍可听见。使用示例时本地阈值为 1，实体阈值为 0.5，缓冲为 100 毫秒。",
+      "input": {
+        "src": "samples/speechshield_date_original.wav",
+        "kind": "audio",
+        "label": "真人原音：包含日期范围"
+      },
+      "output": {
+        "src": "samples/speechshield_date_masked.wav",
+        "kind": "audio",
+        "label": "日期范围掩码试听"
+      },
+      "parameters": {
+        "edge_threshold": 1,
+        "ner_threshold": 0.5,
+        "mask_buffer_ms": 100,
+        "noise_rms_factor": 1,
+        "beam_size": 1
+      }
+    }
+  ],
+  "adapter": {
+    "type": "http",
+    "endpoint": "/speechshield/process"
+  }
 }
