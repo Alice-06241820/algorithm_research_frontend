@@ -1,4 +1,12 @@
-# 算法研究平台
+# SpeechShield 语音隐私保护复现草稿
+
+本项目基于[课程平台](https://github.com/lym-lab/algorithm_research_frontend)复现 [SpeechShield](https://doi.org/10.1145/3769102.3770609) 的音频处理流程。使用 Whisper-Tiny 转写、BiLSTM 标记实体，按时间戳用白噪声替换敏感片段，再合并本地实体与 Large-v3 的识别结果。
+
+入口包括[前端配置](public/methods/speechshield.json)、[算法实现](speechshield/speechshield.py)、[服务接口](speechshield/server.py)、[实验说明](repro/README.md)、[原音](public/samples/speechshield_date_original.wav)和[掩码试听](public/samples/speechshield_date_masked.wav)。
+
+网页在同一台服务器上模拟端云协作，上传原音并额外生成原音转写对照。请用公开样例测试。以下保留平台的通用使用说明，实验所用的模型准备和启动方式以[实验说明](repro/README.md)为准。
+
+## 算法研究平台
 
 面向内容水印与主动防御算法的统一前端。平台把“方法说明、输入素材、参数表单、样例展示、算法调用、结果预览与下载”放在同一套界面里，便于研究小组把论文复现或算法原型做成可体验成果。
 
