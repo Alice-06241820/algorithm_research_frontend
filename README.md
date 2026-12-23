@@ -88,14 +88,14 @@ python repro/spacy/run_eval.py --variant finetuned --adapter repro/checkpoints/l
 python repro/spacy/summarize.py
 ```
 
-Table 5 结果写入 `repro/spacy/Table5.md` 和 `repro/spacy/summary.json`。
+脚本完成后会在服务器的 `repro/spacy/` 目录生成实验输出文件。这些文件不纳入本仓库。
 
 ## 验证与已知限制
 
 - `npm test`：9 项测试通过。`npm run build`：构建通过。
 - SpeechShield 服务健康检查及真实音频处理已验证。
-- NER 仅使用 1,000 条自动伪标注样本训练，验证集最佳 F1 为 0.7352，可能出现实体漏检或误检。
-- 历史 Table 5 结果产生于词元对齐修复之前；修复后尚未据此重跑完整 Table 5。
+- NER 使用小规模自动伪标注数据训练，实体识别可能漏检或误检。
+- 实验脚本和汇总步骤保留在 `repro/`，本仓库不包含复现结果表、逐条预测记录或模型权重。
 - 当前服务器没有 GPU，Large-v3 推理和批量标注耗时较长。
 - 前端处理会把原音发送到配置的算法服务；该服务还会生成原音 Large-v3 对照转写。请勿上传不适合传输的私人录音。
 - 接口生成的结果文件保存在服务端结果目录，清理由服务端运行配置管理。
