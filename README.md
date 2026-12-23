@@ -23,14 +23,7 @@ SpeechShield 在本地定位语音中的敏感实体，用白噪声掩码对应�
 
 ## 本组完成了什么
 
-| 功能 | 完成状态 | 实现位置与验证方式 |
-| --- | --- | --- |
-| Whisper-Tiny 本地转写、词级时间戳 | 已完成 | `speechshield/speechshield.py`，真实音频处理验证 |
-| BiLSTM NER 实体分类 | 已完成 | `speechshield/train.py`、`speechshield/speechshield.py` |
-| 实体音频白噪声掩码 | 已完成 | 按时间戳掩码，默认前后各 100 ms |
-| Whisper-Large-v3 云端识别及文本恢复 | 已完成 | `speechshield/speechshield.py`、`speechshield/server.py` |
-| 前端上传、配置、结果预览和下载 | 已接入 | `public/methods/speechshield.json`、`src/` |
-| SLURP 子集实验 | 已运行 | 1,000 条 NER 训练池、1,000 条独立端到端测试，见 `repro/README.md` |
+基于论文 *Safeguarding Privacy in Edge Speech Understanding with Tiny Foundation Models*，完成 SpeechShield 核心流程复现：Whisper-Tiny 进行本地转写和词级时间定位，BiLSTM NER 识别敏感实体，按时间戳以白噪声掩码，并由 Whisper-Large-v3 识别掩码音频、恢复文本。实现了 Python 算法服务，并接入课程前端的音频上传、参数配置、结果预览与下载。使用 Large-v3 和 spaCy 为 1,000 条 SLURP 音频生成 NER 伪标签，训练集按 800/200 划分，并在另 1,000 条音频上进行端到端测试。实验脚本见 `repro/`。
 
 ## 输入、输出和参数
 
